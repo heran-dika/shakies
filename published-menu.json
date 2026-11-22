@@ -10,22 +10,18 @@
         {
           "nama": "Shokupan Beef And cheese",
           "harga": 75000
-        },
-        {
-          "nama": "Shokupan Gandum",
-          "harga": 50000
         }
       ]
     },
     {
-      "kategori": "Donut",
+      "kategori": "Pumpkin Donut",
       "items": [
         {
-          "nama": "Pumpkin Donut Original",
+          "nama": "Donut Original",
           "harga": 10000
         },
         {
-          "nama": "Donut Meses",
+          "nama": "Donut meses",
           "harga": 15000
         }
       ]
@@ -40,19 +36,6 @@
         {
           "nama": "Kopi Susu Kesayangan",
           "harga": 15000
-        }
-      ]
-    },
-    {
-      "kategori": "Food",
-      "items": [
-        {
-          "nama": "Dimsum Mentai",
-          "harga": 40000
-        },
-        {
-          "nama": "Dimsum mentai paket berdua",
-          "harga": 104000
         }
       ]
     },
@@ -90,8 +73,17 @@
           "harga": 15000
         }
       ]
+    },
+    {
+      "kategori": "Croisant",
+      "items": [
+        {
+          "nama": "Crokie (croissant cookies)",
+          "harga": 22000
+        }
+      ]
     }
   ],
-  "publishedAt": "2026-11-15T12:04:08.208Z",
+  "publishedAt": "2026-11-22T02:37:49.452Z",
   "publishedBy": "suci"
 }

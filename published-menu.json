@@ -4,10 +4,6 @@
       "kategori": "Asian Bread",
       "items": [
         {
-          "nama": "Shokupan OG",
-          "harga": 50000
-        },
-        {
           "nama": "Shokupan Beef And cheese",
           "harga": 75000
         }
@@ -40,6 +36,23 @@
       ]
     },
     {
+      "kategori": "Food",
+      "items": [
+        {
+          "nama": "Dimsum Original",
+          "harga": 35000
+        },
+        {
+          "nama": "Dimsum Party Size",
+          "harga": 195000
+        },
+        {
+          "nama": "Dimsum mentai paket berdua",
+          "harga": 104000
+        }
+      ]
+    },
+    {
       "kategori": "Salt Bread",
       "items": [
         {
@@ -58,10 +71,6 @@
         {
           "nama": "Cranberry cream cheese (large)",
           "harga": 30000
-        },
-        {
-          "nama": "Cranberry cream cheese (small)",
-          "harga": 16000
         }
       ]
     },
@@ -69,21 +78,21 @@
       "kategori": "Soft cookies",
       "items": [
         {
-          "nama": "OG",
+          "nama": "Cookies OG",
           "harga": 15000
         }
       ]
     },
     {
-      "kategori": "Croisant",
+      "kategori": "Croissant",
       "items": [
         {
-          "nama": "Crokie (croissant cookies)",
+          "nama": "Crokie (Croissant Cookies)",
           "harga": 22000
         }
       ]
     }
   ],
-  "publishedAt": "2026-11-22T02:37:49.452Z",
+  "publishedAt": "2026-11-29T05:39:32.042Z",
   "publishedBy": "suci"
 }

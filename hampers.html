@@ -46,7 +46,7 @@ const WA_NUMBER = '6287856857217';
 const $ = (id) => document.getElementById(id);
 const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID');
 const tgl = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
-const items = []; // { periode, nama, harga, qty }
+const items = []; // { periode, tutup, nama, harga, qty }
 
 function el(tag, cls, text){
   const e = document.createElement(tag);
@@ -62,8 +62,8 @@ function update(){
   $('send').disabled = !picked.length;
 }
 
-function card(periode, p){
-  const item = { periode, nama: p.nama, harga: p.harga, qty: 0 };
+function card(periode, tutup, p){
+  const item = { periode, tutup, nama: p.nama, harga: p.harga, qty: 0 };
   items.push(item);
   const info = el('div', 'info');
   info.append(el('div', 'nama', p.nama), el('div', 'isi', p.isi.map((x) => x.qty + ' ' + x.nama).join(', ')), el('div', 'harga', rupiah(p.harga)));
@@ -93,7 +93,7 @@ async function load(){
     j.data.periode.forEach((per) => {
       $('list').append(el('h2', '', per.nama));
       if(per.buka && per.tutup) $('list').append(el('p', 'po', 'PO ' + tgl(per.buka) + ' – ' + tgl(per.tutup)));
-      per.pakets.forEach((p) => $('list').append(card(per.nama, p)));
+      per.pakets.forEach((p) => $('list').append(card(per.nama, per.tutup, p)));
     });
     $('bar').hidden = false;
     update();
@@ -109,7 +109,10 @@ $('send').onclick = () => {
     lines.push('', per);
     picked.filter((i) => i.periode === per).forEach((i) => lines.push(i.qty + ' x ' + i.nama));
   });
-  lines.push('', 'Total: ' + $('sum').textContent, '', 'Nama:', 'Tanggal kirim:', 'Alamat:');
+  // Tanggal kirim bawaan = PO tutup paling dekat dari paket yang dipilih (sama seperti default di POS); customer boleh ganti.
+  const tutup = picked.map((i) => i.tutup).filter(Boolean).sort()[0];
+  const kirim = tutup ? ' ' + tutup.split('-').reverse().join('/') : ''; // 2027-02-20 -> 20/02/2027
+  lines.push('', 'Total: ' + $('sum').textContent, '', 'Nama:', 'Tanggal kirim:' + kirim, 'Alamat:');
   window.parent.postMessage({ type: 'shakies-track', event: 'click_hampers_wa' }, '*');
   window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
 };

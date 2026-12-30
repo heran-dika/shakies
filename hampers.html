@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hampers — Shakies</title>
+<script>
+  // Diakses langsung (bukan dari sheet index.html) -> balik ke index, buka kertasnya.
+  if (window.top === window.self) location.replace('index.html?open=hampers');
+</script>
+<style>
+  :root{ --bg:#FDF0F0; --surface:#fff; --ink:#1F4172; --soft:#6B756F; --jade:#2F5D50; --border:#E7E1D6; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  main{ max-width:480px; margin:0 auto; padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 100px); }
+  h2{ margin:8px 0 2px; font-size:19px; }
+  .po{ margin:0 0 10px; font-size:13px; color:var(--soft); }
+  .pk{ display:flex; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:10px; }
+  .info{ flex:1; min-width:0; }
+  .nama{ font-weight:700; font-size:15px; }
+  .isi{ font-size:12.5px; color:var(--soft); margin:2px 0 4px; }
+  .harga{ font-weight:700; font-size:14px; color:var(--jade); }
+  .step{ display:flex; align-items:center; gap:8px; }
+  .step button{ width:30px; height:30px; border-radius:50%; border:1.5px solid var(--jade); background:var(--surface); color:var(--jade); font-size:17px; font-weight:700; padding:0; cursor:pointer; }
+  .step button:disabled{ opacity:.35; }
+  .step span{ min-width:20px; text-align:center; font-weight:700; }
+  .bar{ position:fixed; left:0; right:0; bottom:0; display:flex; gap:10px; align-items:center; background:var(--surface); border-top:1px solid var(--border); padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px); }
+  .bar[hidden]{ display:none; }
+  .total{ flex:1; font-weight:700; }
+  .total small{ display:block; font-weight:400; font-size:12px; color:var(--soft); }
+  .bar button{ border:none; border-radius:14px; background:var(--jade); color:#fff; font:inherit; font-weight:700; padding:12px 16px; cursor:pointer; }
+  .bar button:disabled{ background:#B9C4BF; }
+  .empty{ text-align:center; color:var(--soft); padding:48px 16px; }
+</style>
+</head>
+<body>
+<main id="list"><div class="empty">Memuat paket…</div></main>
+<div class="bar" id="bar" hidden>
+  <div class="total"><small id="count"></small><span id="sum"></span></div>
+  <button type="button" id="send">Pesan via WhatsApp</button>
+</div>
+
+<script>
+const API = 'https://pos.shakies.workers.dev?action=get_public_hampers';
+const WA_NUMBER = '6287856857217';
+const $ = (id) => document.getElementById(id);
+const rupiah = (n) => 'Rp ' + n.toLocaleString('id-ID');
+const tgl = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+const items = []; // { periode, nama, harga, qty }
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text != null) e.textContent = text;
+  return e;
+}
+
+function update(){
+  const picked = items.filter((i) => i.qty > 0);
+  $('count').textContent = picked.reduce((s, i) => s + i.qty, 0) + ' paket';
+  $('sum').textContent = rupiah(picked.reduce((s, i) => s + i.qty * i.harga, 0));
+  $('send').disabled = !picked.length;
+}
+
+function card(periode, p){
+  const item = { periode, nama: p.nama, harga: p.harga, qty: 0 };
+  items.push(item);
+  const info = el('div', 'info');
+  info.append(el('div', 'nama', p.nama), el('div', 'isi', p.isi.map((x) => x.qty + ' ' + x.nama).join(', ')), el('div', 'harga', rupiah(p.harga)));
+  const minus = el('button', '', '−'), val = el('span', '', '0'), plus = el('button', '', '+');
+  minus.type = plus.type = 'button';
+  minus.disabled = true;
+  minus.setAttribute('aria-label', 'Kurangi ' + p.nama);
+  plus.setAttribute('aria-label', 'Tambah ' + p.nama);
+  const set = (q) => { item.qty = q; val.textContent = q; minus.disabled = q === 0; update(); };
+  minus.onclick = () => set(item.qty - 1);
+  plus.onclick = () => set(item.qty + 1);
+  const step = el('div', 'step');
+  step.append(minus, val, plus);
+  const box = el('div', 'pk');
+  box.append(info, step);
+  return box;
+}
+
+function empty(text){ $('bar').hidden = true; $('list').replaceChildren(el('div', 'empty', text)); }
+
+async function load(){
+  try{
+    const j = await (await fetch(API, { cache: 'no-store' })).json();
+    if(j.status !== 'ok') throw new Error(j.message);
+    if(!j.data.periode.length) return empty('Belum ada PO hampers yang dibuka.');
+    $('list').replaceChildren();
+    j.data.periode.forEach((per) => {
+      $('list').append(el('h2', '', per.nama));
+      if(per.buka && per.tutup) $('list').append(el('p', 'po', 'PO ' + tgl(per.buka) + ' – ' + tgl(per.tutup)));
+      per.pakets.forEach((p) => $('list').append(card(per.nama, p)));
+    });
+    $('bar').hidden = false;
+    update();
+  }catch(e){
+    empty('Gagal memuat paket. Tutup lalu buka lagi ya.');
+  }
+}
+
+$('send').onclick = () => {
+  const picked = items.filter((i) => i.qty > 0);
+  const lines = ['Halo Shakies, mau pesan hampers:'];
+  [...new Set(picked.map((i) => i.periode))].forEach((per) => {
+    lines.push('', per);
+    picked.filter((i) => i.periode === per).forEach((i) => lines.push(i.qty + ' x ' + i.nama));
+  });
+  lines.push('', 'Total: ' + $('sum').textContent, '', 'Nama:', 'Tanggal kirim:', 'Alamat:');
+  window.parent.postMessage({ type: 'shakies-track', event: 'click_hampers_wa' }, '*');
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+};
+
+// Iframe tetap hidup setelah kertas ditutup: ambil ulang data kalau keranjang kosong, biar paket/harga nggak basi.
+window.addEventListener('message', (e) => {
+  if(e.source !== window.parent || e.data !== 'shakies-sheet-closed' || items.some((i) => i.qty > 0)) return;
+  items.length = 0;
+  load();
+});
+load();
+</script>
+</body>
+</html>

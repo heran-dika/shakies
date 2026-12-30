@@ -172,6 +172,7 @@ box-shadow:0 3px 0 var(--pill-shadow);
 transition:transform .12s ease, box-shadow .12s ease, opacity .4s ease;
 opacity:0;
 }
+.link-btn[hidden]{ display:none; }
 .link-btn.visible{
 opacity:1;
 }
@@ -464,6 +465,14 @@ animation:playPulse 2s ease-out infinite;
 </span>
 </a>
 
+<a class="link-btn" id="hampersBtn" data-umami-event="click_hampers" data-sheet-src="hampers.html" data-sheet-title="Hampers" href="hampers.html" target="_blank" rel="noopener" hidden>
+<span class="icon-badge"><span class="emoji">🎁</span></span>
+<span class="link-text">
+<span class="title">Hampers</span>
+<span class="desc" id="hampersDesc">PO hampers lagi dibuka</span>
+</span>
+</a>
+
 <a class="link-btn" id="babyChefBtn" data-umami-event="click_baby_chef_faq" data-sheet-src="baby-chef.html" data-sheet-title="Tanya Baby Chef" href="baby-chef.html" target="_blank" rel="noopener">
 <span class="icon-badge"><span class="emoji">😊</span></span>
 <span class="link-text">
@@ -698,7 +707,7 @@ window.addEventListener('message', (e) => {
 if(e.data === 'shakies-menu-close') closeSheet();
 if(e.data && e.data.type === 'shakies-baby-chef-front') babyChefFrontVideoId = e.data.videoId;
 // Event Umami dari pickup.html (script Umami cuma ada di halaman ini). Hanya terima dari iframe sheet yang lagi dipakai.
-if(e.source === frame.contentWindow && e.data && e.data.type === 'shakies-track' && typeof e.data.event === 'string' && e.data.event.startsWith('click_pickup_') && window.umami){
+if(e.source === frame.contentWindow && e.data && e.data.type === 'shakies-track' && typeof e.data.event === 'string' && /^click_(pickup|hampers)_/.test(e.data.event) && window.umami){
 window.umami.track(e.data.event);
 }
 });
@@ -743,7 +752,8 @@ zone.addEventListener('touchcancel', dragEnd);
 const SHEET_MAP = {
 menu: { src: 'menu.html', title: "Today's Menu" },
 'baby-chef': { src: 'baby-chef.html', title: 'Tanya Baby Chef' },
-pickup: { src: 'pickup.html', title: 'Pick up Location' }
+pickup: { src: 'pickup.html', title: 'Pick up Location' },
+hampers: { src: 'hampers.html', title: 'Hampers' }
 };
 if(SHEET_MAP[pendingOpen]){
 const target = SHEET_MAP[pendingOpen];
@@ -753,6 +763,17 @@ const src = (pendingOpen === 'baby-chef' && pendingFaq) ? `${target.src}?faq=${e
 window.addEventListener('load', () => setTimeout(() => openSheet(src, target.title), 350));
 }
 })();
+
+// ===== Tombol Hampers: cuma muncul kalau server bilang ada periode PO yang aktif =====
+fetch('https://pos.shakies.workers.dev?action=get_public_hampers', { cache: 'no-store' })
+.then((r) => r.json())
+.then((j) => {
+const list = (j && j.status === 'ok' && j.data && j.data.periode) || [];
+if(!list.length) return;
+document.getElementById('hampersDesc').textContent = 'PO ' + list.map((p) => p.nama).join(' & ') + ' lagi dibuka';
+document.getElementById('hampersBtn').hidden = false;
+})
+.catch(() => {}); // gagal = tombol tetap tersembunyi
 
 // ===== Sprinkle effect pas layar disentuh/di-scroll — global, bukan cuma di tombol =====
 // Di-throttle biar nggak nge-spam elemen DOM pas jari geser cepat (touchmove nembak

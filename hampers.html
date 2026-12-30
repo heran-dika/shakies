@@ -67,6 +67,7 @@ function card(periode, tutup, p){
   items.push(item);
   const info = el('div', 'info');
   info.append(el('div', 'nama', p.nama), el('div', 'isi', p.isi.map((x) => x.qty + ' ' + x.nama).join(', ')), el('div', 'harga', rupiah(p.harga)));
+  if(p.foto){ const n = info.querySelector('.nama'); n.dataset.foto = p.foto; n.tabIndex = 0; n.setAttribute('role', 'button'); }
   const minus = el('button', '', '−'), val = el('span', '', '0'), plus = el('button', '', '+');
   minus.type = plus.type = 'button';
   minus.disabled = true;
@@ -124,6 +125,22 @@ window.addEventListener('message', (e) => {
   load();
 });
 load();
+</script>
+<style>[data-foto]{cursor:pointer}#fdlg{border:0;border-radius:16px;padding:0;width:min(320px,90vw);color:#1F4172}#fdlg::backdrop{background:rgba(0,0,0,.45)}#fdlg .fin{padding:14px}#fdlg .fhd{display:flex;justify-content:space-between;align-items:center;gap:10px}#fdlg img{width:100%;border-radius:10px;display:block;margin-top:10px}#fdlg button{border:0;background:none;color:inherit;font-size:24px;cursor:pointer}</style>
+<dialog id="fdlg" onclick="if(event.target===this)this.close()"></dialog>
+<script>
+(function(){
+  function buka(el){
+    const d = document.getElementById('fdlg');
+    d.innerHTML = '<div class="fin"><div class="fhd"><b></b><button type="button" aria-label="Tutup">&times;</button></div><img alt=""></div>';
+    d.querySelector('b').textContent = el.textContent;
+    const m = d.querySelector('img'); m.onerror = () => m.replaceWith('Foto belum tersedia.'); m.src = './' + el.dataset.foto;
+    d.querySelector('button').onclick = () => d.close();
+    d.showModal();
+  }
+  document.addEventListener('click', e => { const el = e.target.closest('[data-foto]'); if(el) buka(el); });
+  document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset && e.target.dataset.foto) buka(e.target); });
+})();
 </script>
 </body>
 </html>

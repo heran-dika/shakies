@@ -294,7 +294,7 @@ function renderMenu(data){
         cart[key] = { nama: it.nama, harga: it.harga, qty: 0 };
         return `
         <div class="item-line">
-          <span class="nama">${escapeHtml(it.nama)}</span>
+          <span class="nama"${it.foto ? ` data-foto="${escapeHtml(it.foto)}" role="button" tabindex="0"` : ''}>${escapeHtml(it.nama)}</span>
           <span class="dots"></span>
           <span class="harga">${rupiah(it.harga)}</span>
           <span class="qty-stepper" data-key="${key}">
@@ -414,6 +414,22 @@ load();
       }
     }
   });
+})();
+</script>
+<style>[data-foto]{cursor:pointer}#fdlg{border:0;border-radius:16px;padding:0;width:min(320px,90vw);color:#1F4172}#fdlg::backdrop{background:rgba(0,0,0,.45)}#fdlg .fin{padding:14px}#fdlg .fhd{display:flex;justify-content:space-between;align-items:center;gap:10px}#fdlg img{width:100%;border-radius:10px;display:block;margin-top:10px}#fdlg button{border:0;background:none;color:inherit;font-size:24px;cursor:pointer}</style>
+<dialog id="fdlg" onclick="if(event.target===this)this.close()"></dialog>
+<script>
+(function(){
+  function buka(el){
+    const d = document.getElementById('fdlg');
+    d.innerHTML = '<div class="fin"><div class="fhd"><b></b><button type="button" aria-label="Tutup">&times;</button></div><img alt=""></div>';
+    d.querySelector('b').textContent = el.textContent;
+    const m = d.querySelector('img'); m.onerror = () => m.replaceWith('Foto belum tersedia.'); m.src = './' + el.dataset.foto;
+    d.querySelector('button').onclick = () => d.close();
+    d.showModal();
+  }
+  document.addEventListener('click', e => { const el = e.target.closest('[data-foto]'); if(el) buka(el); });
+  document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.dataset && e.target.dataset.foto) buka(e.target); });
 })();
 </script>
 </body>
